@@ -1,0 +1,847 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>Photo Resizer — 20KB, 50KB, Passport &amp; Signature</title>
+<meta name="description" content="Resize and compress photo and signature for Pakistan job, admission and exam forms. Passport 35x45mm, 20KB, 50KB, 100KB JPG download.">
+<style>
+:root{
+  --bg:#e9f1ee; --surface:#ffffff; --surface2:#f2f7f5; --ink:#10231d; --muted:#5a6f68;
+  --line:#d5e2dd; --brand:#0a5c46; --brand2:#0d7a5c; --brand-ink:#ffffff;
+  --accent:#e9a800; --accent-soft:#fff3d1; --ok:#0d7a5c; --ok-soft:#dcf2e9;
+  --bad:#b3261e; --bad-soft:#fde8e6; --shadow:0 10px 30px rgba(10,60,45,.10);
+  --radius:18px;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#0b1512; --surface:#14211c; --surface2:#1a2a24; --ink:#eef6f2; --muted:#a7bcb3;
+    --line:#2a3d35; --brand:#17a87e; --brand2:#1fc495; --brand-ink:#04150f;
+    --accent:#f2b705; --accent-soft:#3a2f08; --ok:#2fd39f; --ok-soft:#12362a;
+    --bad:#ff9d97; --bad-soft:#3d1714; --shadow:0 10px 30px rgba(0,0,0,.35);
+  }
+}
+*{box-sizing:border-box;min-width:0}
+html{overflow-x:hidden}
+body{
+  margin:0;background:var(--bg);color:var(--ink);
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  line-height:1.5;-webkit-text-size-adjust:100%;overflow-x:hidden;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px 48px}
+
+/* ---------- Hero ---------- */
+.hero{
+  margin:16px 0 18px;border-radius:24px;padding:26px 24px;color:#fff;position:relative;overflow:hidden;
+  background:linear-gradient(120deg,#073d2e 0%,#0a5c46 55%,#0d7a5c 100%);
+  box-shadow:var(--shadow);
+}
+.hero::after{content:"";position:absolute;right:-70px;top:-90px;width:280px;height:280px;border-radius:50%;
+  background:radial-gradient(circle,rgba(242,183,5,.45),rgba(242,183,5,0) 68%);pointer-events:none}
+.hero h1{margin:0 0 8px;font-size:clamp(1.55rem,4.5vw,2.4rem);line-height:1.15;letter-spacing:-.02em;max-width:640px}
+.hero p{margin:0;max-width:600px;color:#d8efe6;font-size:1rem}
+.hero-badges{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;position:relative;z-index:1}
+.hero-badges span{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.35);
+  padding:6px 12px;border-radius:999px;font-size:.85rem;font-weight:650}
+.hero-badges b{color:#ffd84d}
+
+/* ---------- Layout ---------- */
+.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+  box-shadow:var(--shadow);padding:20px;margin-bottom:18px}
+.card h2{margin:0 0 4px;font-size:1.08rem;letter-spacing:-.01em;display:flex;align-items:center;gap:10px}
+.step-num{flex:0 0 auto;width:28px;height:28px;border-radius:50%;background:var(--brand);color:var(--brand-ink);
+  display:inline-flex;align-items:center;justify-content:center;font-size:.9rem;font-weight:800}
+.card .hint{margin:0 0 14px 38px;color:var(--muted);font-size:.9rem}
+@media(max-width:860px){.layout{grid-template-columns:minmax(0,1fr)} .card{padding:16px} .card .hint{margin-left:0}}
+
+/* ---------- Upload ---------- */
+.drop{
+  border:2px dashed var(--brand2);background:var(--surface2);border-radius:16px;
+  padding:26px 16px;text-align:center;transition:background .15s,border-color .15s;
+}
+.drop.drag{background:var(--ok-soft);border-color:var(--accent)}
+.drop svg{width:44px;height:44px;color:var(--brand2)}
+.drop .big{font-weight:750;font-size:1.05rem;margin:8px 0 2px}
+.drop .small{color:var(--muted);font-size:.88rem;margin:0 0 14px}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;
+  padding:10px 18px;border-radius:12px;border:1px solid transparent;font-weight:700;font-size:.95rem;
+  text-decoration:none;transition:filter .15s,transform .1s;
+}
+.btn:active{transform:scale(.98)}
+.btn-primary{background:var(--brand);color:var(--brand-ink)}
+.btn-primary:hover{filter:brightness(1.1)}
+.btn-ghost{background:transparent;border-color:var(--line);color:var(--ink)}
+.btn-ghost:hover{border-color:var(--brand2)}
+.btn[disabled]{opacity:.45;cursor:not-allowed;transform:none}
+.upload-actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.file-meta{display:none;margin-top:14px;background:var(--surface2);border:1px solid var(--line);
+  border-radius:12px;padding:10px 14px;font-size:.88rem;word-break:break-word}
+.file-meta.show{display:block}
+.file-meta b{font-weight:700}
+.error{display:none;margin-top:12px;background:var(--bad-soft);color:var(--bad);
+  border-radius:12px;padding:10px 14px;font-size:.9rem;font-weight:600}
+.error.show{display:block}
+
+/* ---------- Presets ---------- */
+.preset-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media(max-width:520px){.preset-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.preset{
+  text-align:left;background:var(--surface2);border:2px solid var(--line);border-radius:14px;
+  padding:12px;min-height:76px;display:flex;flex-direction:column;gap:2px;justify-content:center;
+}
+.preset .t{font-weight:750;font-size:.95rem;line-height:1.25}
+.preset .s{color:var(--muted);font-size:.8rem;line-height:1.3}
+.preset[aria-pressed="true"]{border-color:var(--brand2);background:var(--ok-soft)}
+.preset[aria-pressed="true"] .t{color:var(--brand)}
+@media(prefers-color-scheme:dark){.preset[aria-pressed="true"] .t{color:var(--ok)}}
+
+.pill-row{display:flex;flex-wrap:wrap;gap:8px}
+.pill{
+  min-height:44px;padding:8px 16px;border-radius:999px;border:2px solid var(--line);
+  background:var(--surface2);font-weight:750;font-size:.95rem;
+}
+.pill[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:var(--brand-ink)}
+
+.custom-row{display:none;flex-wrap:wrap;gap:12px;margin-top:14px}
+.custom-row.show{display:flex}
+.field{display:flex;flex-direction:column;gap:4px;flex:1 1 110px}
+.field label{font-size:.82rem;font-weight:700;color:var(--muted)}
+.field input{
+  min-height:44px;padding:8px 12px;border-radius:10px;border:1.5px solid var(--line);
+  background:var(--surface);width:100%;font-size:1rem;
+}
+.note{margin:12px 0 0;font-size:.86rem;color:var(--muted)}
+.note b{color:var(--ink)}
+
+/* ---------- Adjust ---------- */
+.adjust-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+@media(max-width:520px){.adjust-grid{grid-template-columns:minmax(0,1fr)}}
+.ctl label{display:flex;justify-content:space-between;font-size:.88rem;font-weight:700;margin-bottom:6px}
+.ctl label output{color:var(--brand2);font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;min-height:36px;accent-color:var(--brand2);margin:0}
+.btn-row{display:flex;flex-wrap:wrap;gap:8px}
+.btn-row .btn{min-height:44px;padding:8px 14px;font-size:.9rem}
+.swatches{display:flex;gap:10px;flex-wrap:wrap}
+.swatch{width:44px;height:44px;border-radius:12px;border:2px solid var(--line);padding:0;position:relative}
+.swatch[aria-pressed="true"]{border-color:var(--brand2);box-shadow:0 0 0 3px var(--ok-soft)}
+.swatch span{position:absolute;inset:auto 0 -20px 0;font-size:.68rem;color:var(--muted);text-align:center}
+.swatches-wrap{padding-bottom:20px}
+
+/* ---------- Preview ---------- */
+.preview-card{position:sticky;top:14px}
+@media(max-width:860px){.preview-card{position:static}}
+.preview-stage{
+  background:
+    repeating-conic-gradient(var(--surface2) 0% 25%,var(--surface) 0% 50%) 0 0/22px 22px;
+  border:1px solid var(--line);border-radius:16px;min-height:300px;
+  display:flex;align-items:center;justify-content:center;padding:18px;overflow:hidden;
+}
+.preview-empty{text-align:center;color:var(--muted);padding:24px 8px}
+.preview-empty svg{width:52px;height:52px;opacity:.55}
+.preview-empty p{margin:10px 0 0;font-size:.92rem}
+#resultImg{max-width:100%;max-height:460px;width:auto;height:auto;border-radius:8px;
+  box-shadow:0 8px 24px rgba(0,0,0,.22);touch-action:none;cursor:grab;display:none;background:#fff}
+#resultImg.show{display:block}
+#resultImg:active{cursor:grabbing}
+.drag-tip{display:none;text-align:center;color:var(--muted);font-size:.83rem;margin:10px 0 0}
+.drag-tip.show{display:block}
+
+.result-stats{display:none;margin-top:16px}
+.result-stats.show{display:block}
+.stat-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.stat{background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}
+.stat .v{font-weight:800;font-size:1.02rem;font-variant-numeric:tabular-nums;word-break:break-word}
+.stat .k{color:var(--muted);font-size:.74rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.status{margin-top:12px;border-radius:12px;padding:11px 14px;font-weight:700;font-size:.93rem;display:none}
+.status.show{display:block}
+.status.ok{background:var(--ok-soft);color:var(--ok)}
+.status.bad{background:var(--bad-soft);color:var(--bad)}
+.size-bar{margin-top:14px}
+.size-bar .bar-labels{display:flex;justify-content:space-between;font-size:.8rem;color:var(--muted);margin-bottom:5px;flex-wrap:wrap;gap:4px}
+.bar{height:10px;border-radius:999px;background:var(--surface2);border:1px solid var(--line);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--brand2),var(--accent));border-radius:999px;transition:width .35s}
+.download-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.download-row .btn-primary{flex:1 1 200px;min-height:52px;font-size:1.02rem}
+.processing{display:none;text-align:center;color:var(--muted);font-size:.88rem;margin-top:10px;font-weight:600}
+.processing.show{display:block}
+
+/* ---------- Info sections ---------- */
+.info-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:4px 0 18px}
+@media(max-width:860px){.info-grid{grid-template-columns:minmax(0,1fr)}}
+.info{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow)}
+.info svg{width:30px;height:30px;color:var(--brand2)}
+.info h3{margin:8px 0 4px;font-size:1rem}
+.info p{margin:0;color:var(--muted);font-size:.9rem}
+
+table.sizes{width:100%;border-collapse:collapse;font-size:.92rem}
+table.sizes th,table.sizes td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+table.sizes th{color:var(--muted);font-size:.78rem;text-transform:uppercase;letter-spacing:.04em}
+table.sizes tr:last-child td{border-bottom:none}
+@media(max-width:560px){
+  table.sizes thead{display:none}
+  table.sizes tr{display:block;padding:8px 0;border-bottom:1px solid var(--line)}
+  table.sizes td{display:block;border:none;padding:2px 0}
+  table.sizes td:first-child{font-weight:750}
+}
+details{border-bottom:1px solid var(--line);padding:4px 0}
+details:last-child{border-bottom:none}
+summary{min-height:44px;display:flex;align-items:center;font-weight:700;cursor:pointer;padding:6px 0}
+details p{margin:0 0 12px;color:var(--muted);font-size:.92rem}
+footer{color:var(--muted);font-size:.85rem;text-align:center;padding:8px 0 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <h1>Photo &amp; signature, ready for any form</h1>
+    <p>Compress your photo to 20KB, 50KB or 100KB, make a passport-size photo (35×45&nbsp;mm), or resize your signature — then download a JPG for job, admission and exam forms in Pakistan.</p>
+    <div class="hero-badges">
+      <span><b>20KB</b> · <b>50KB</b> · <b>100KB</b></span>
+      <span>Passport <b>35×45 mm</b></span>
+      <span>Signature resize</span>
+      <span>Free · No sign-up</span>
+    </div>
+  </header>
+
+  <div class="layout">
+    <div>
+      <!-- STEP 1 -->
+      <section class="card" aria-labelledby="s1">
+        <h2 id="s1"><span class="step-num">1</span> Add your photo</h2>
+        <p class="hint">Your photo stays on your phone or computer — it is never uploaded anywhere.</p>
+        <div class="drop" id="dropZone">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-4.5-4.5L6 21"/></svg>
+          <p class="big">Tap to choose a photo</p>
+          <p class="small">or drag &amp; drop it here · JPG, PNG, WEBP</p>
+          <div class="upload-actions">
+            <button type="button" class="btn btn-primary" id="chooseBtn">Choose photo</button>
+            <button type="button" class="btn btn-ghost" id="sampleBtn">Try a sample photo</button>
+          </div>
+          <input type="file" id="fileInput" accept="image/*" hidden>
+        </div>
+        <div class="file-meta" id="fileMeta" role="status"></div>
+        <div class="error" id="errorBox" role="alert"></div>
+      </section>
+
+      <!-- STEP 2 -->
+      <section class="card" aria-labelledby="s2">
+        <h2 id="s2"><span class="step-num">2</span> Choose the size</h2>
+        <p class="hint">Pick what your form asks for. You can change it any time — the preview updates itself.</p>
+        <div class="preset-grid" id="presetGrid" role="group" aria-label="Size presets">
+          <button type="button" class="preset" data-preset="original" aria-pressed="true">
+            <span class="t">Original size</span><span class="s">Only reduce file size (KB)</span>
+          </button>
+          <button type="button" class="preset" data-preset="passport" aria-pressed="false">
+            <span class="t">Passport 35×45 mm</span><span class="s">413 × 531 px · most forms</span>
+          </button>
+          <button type="button" class="preset" data-preset="passport2" aria-pressed="false">
+            <span class="t">Passport 2×2 inch</span><span class="s">600 × 600 px · square</span>
+          </button>
+          <button type="button" class="preset" data-preset="signature" aria-pressed="false">
+            <span class="t">Signature</span><span class="s">600 × 200 px · white background</span>
+          </button>
+          <button type="button" class="preset" data-preset="signatureSm" aria-pressed="false">
+            <span class="t">Signature small</span><span class="s">300 × 100 px · white background</span>
+          </button>
+          <button type="button" class="preset" data-preset="custom" aria-pressed="false">
+            <span class="t">Custom size</span><span class="s">Type your own width &amp; height</span>
+          </button>
+        </div>
+        <div class="custom-row" id="customSizeRow">
+          <div class="field"><label for="customW">Width (px)</label>
+            <input type="number" id="customW" inputmode="numeric" min="20" max="4000" value="413"></div>
+          <div class="field"><label for="customH">Height (px)</label>
+            <input type="number" id="customH" inputmode="numeric" min="20" max="4000" value="531"></div>
+        </div>
+      </section>
+
+      <!-- STEP 3 -->
+      <section class="card" aria-labelledby="s3">
+        <h2 id="s3"><span class="step-num">3</span> Choose the file size</h2>
+        <p class="hint">Most Pakistan job and admission portals ask for a photo under one of these limits.</p>
+        <div class="pill-row" id="kbRow" role="group" aria-label="Target file size">
+          <button type="button" class="pill" data-kb="20" aria-pressed="false">Under 20 KB</button>
+          <button type="button" class="pill" data-kb="50" aria-pressed="true">Under 50 KB</button>
+          <button type="button" class="pill" data-kb="100" aria-pressed="false">Under 100 KB</button>
+          <button type="button" class="pill" data-kb="200" aria-pressed="false">Under 200 KB</button>
+          <button type="button" class="pill" data-kb="custom" aria-pressed="false">Custom KB</button>
+          <button type="button" class="pill" data-kb="0" aria-pressed="false">No limit</button>
+        </div>
+        <div class="custom-row" id="customKbRow">
+          <div class="field"><label for="customKb">Target size (KB)</label>
+            <input type="number" id="customKb" inputmode="numeric" min="5" max="2000" value="30"></div>
+        </div>
+        <p class="note" id="kbNote">The tool keeps the <b>best quality</b> that still stays under your limit.</p>
+      </section>
+
+      <!-- STEP 4 -->
+      <section class="card" aria-labelledby="s4">
+        <h2 id="s4"><span class="step-num">4</span> Adjust (optional)</h2>
+        <p class="hint">Zoom and drag the preview to centre your face or signature.</p>
+        <div class="adjust-grid">
+          <div class="ctl">
+            <label for="zoom">Zoom <output id="zoomOut">100%</output></label>
+            <input type="range" id="zoom" min="100" max="300" value="100" step="1">
+          </div>
+          <div class="ctl">
+            <label for="quality">Quality (No-limit mode) <output id="qualityOut">90%</output></label>
+            <input type="range" id="quality" min="30" max="98" value="90" step="1">
+          </div>
+          <div class="ctl">
+            <label>Rotate</label>
+            <div class="btn-row">
+              <button type="button" class="btn btn-ghost" id="rotL" aria-label="Rotate left">⟲ Left</button>
+              <button type="button" class="btn btn-ghost" id="rotR" aria-label="Rotate right">⟳ Right</button>
+              <button type="button" class="btn btn-ghost" id="resetAdj">Reset</button>
+            </div>
+          </div>
+          <div class="ctl swatches-wrap">
+            <label>Background colour</label>
+            <div class="swatches" id="bgRow" role="group" aria-label="Background colour">
+              <button type="button" class="swatch" data-bg="#ffffff" style="background:#ffffff" aria-pressed="true" aria-label="White background"><span>White</span></button>
+              <button type="button" class="swatch" data-bg="#2f6fb2" style="background:#2f6fb2" aria-pressed="false" aria-label="Blue background"><span>Blue</span></button>
+              <button type="button" class="swatch" data-bg="#e8e8e8" style="background:#e8e8e8" aria-pressed="false" aria-label="Light grey background"><span>Grey</span></button>
+              <button type="button" class="swatch" data-bg="#bfe0f2" style="background:#bfe0f2" aria-pressed="false" aria-label="Light blue background"><span>Sky</span></button>
+            </div>
+          </div>
+        </div>
+        <p class="note">Background colour fills empty space (for example around a signature). It does not remove the background behind a person — for passport photos, take the picture against a plain white or blue wall.</p>
+      </section>
+    </div>
+
+    <!-- PREVIEW -->
+    <div>
+      <section class="card preview-card" aria-labelledby="pv">
+        <h2 id="pv"><span class="step-num">✓</span> Preview &amp; download</h2>
+        <p class="hint">This is exactly the JPG you will download.</p>
+        <div class="preview-stage" id="stage">
+          <div class="preview-empty" id="previewEmpty">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-4.5-4.5L6 21"/></svg>
+            <p>Add a photo in Step 1<br>and your resized JPG will appear here.</p>
+          </div>
+          <img id="resultImg" alt="Resized photo preview — drag to reposition">
+        </div>
+        <p class="drag-tip" id="dragTip">Drag the picture to reposition · use Zoom in Step 4</p>
+        <p class="processing" id="processing">Working…</p>
+
+        <div class="result-stats" id="resultStats">
+          <div class="stat-grid">
+            <div class="stat"><div class="v" id="statSize">—</div><div class="k">New size</div></div>
+            <div class="stat"><div class="v" id="statDims">—</div><div class="k">Dimensions</div></div>
+            <div class="stat"><div class="v" id="statSaved">—</div><div class="k">Smaller by</div></div>
+          </div>
+          <div class="status" id="statusBox" role="status"></div>
+          <div class="size-bar">
+            <div class="bar-labels"><span id="barBefore">Before: —</span><span id="barAfter">After: —</span></div>
+            <div class="bar"><i id="barFill"></i></div>
+          </div>
+        </div>
+
+        <div class="download-row">
+          <button type="button" class="btn btn-primary" id="downloadBtn" disabled>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m6 11 6 6 6-6"/><path d="M4 21h16"/></svg>
+            Download JPG
+          </button>
+          <button type="button" class="btn btn-ghost" id="newPhotoBtn">New photo</button>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- INFO -->
+  <div class="info-grid">
+    <div class="info">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+      <h3>Private by design</h3>
+      <p>Everything happens inside your browser. Your photo and signature are never sent to any server.</p>
+    </div>
+    <div class="info">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4.5 13.5H11L9.5 22 19 9.5h-6.5L13 2z"/></svg>
+      <h3>Fast on any phone</h3>
+      <p>Made to run smoothly even on low-end phones. Big camera photos are handled without hanging.</p>
+    </div>
+    <div class="info">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+      <h3>Best quality under the limit</h3>
+      <p>The tool automatically finds the highest quality that still fits under 20KB, 50KB or 100KB.</p>
+    </div>
+  </div>
+
+  <section class="card" aria-labelledby="common">
+    <h2 id="common">Common form requirements</h2>
+    <p class="hint" style="margin-left:0">Typical sizes asked by online forms in Pakistan. Always check the exact requirement written on your own form before uploading.</p>
+    <table class="sizes">
+      <thead><tr><th>Use</th><th>Size</th><th>File size</th><th>Choose here</th></tr></thead>
+      <tbody>
+        <tr><td>Passport photo (most job &amp; admission forms)</td><td>35 × 45 mm (413 × 531 px)</td><td>Under 50 KB</td><td>Passport 35×45 + Under 50 KB</td></tr>
+        <tr><td>Photo for strict portals</td><td>Passport size</td><td>Under 20 KB</td><td>Passport 35×45 + Under 20 KB</td></tr>
+        <tr><td>Photo, general upload</td><td>Original / passport</td><td>Under 100 KB</td><td>Original size + Under 100 KB</td></tr>
+        <tr><td>Signature on white paper</td><td>600 × 200 px (or 300 × 100)</td><td>Under 20 KB</td><td>Signature + Under 20 KB</td></tr>
+        <tr><td>Square profile photo</td><td>2 × 2 inch (600 × 600 px)</td><td>Under 100 KB</td><td>Passport 2×2 + Under 100 KB</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="card" aria-labelledby="faq">
+    <h2 id="faq">Questions</h2>
+    <details>
+      <summary>How do I make my photo 20KB, 50KB or 100KB?</summary>
+      <p>Add your photo in Step 1, then tap “Under 20 KB”, “Under 50 KB” or “Under 100 KB” in Step 3. The preview shows the new size, and the green message confirms it is under your limit. Then tap Download JPG.</p>
+    </details>
+    <details>
+      <summary>What is passport size in pixels?</summary>
+      <p>Passport size 35×45&nbsp;mm is 413×531 pixels at 300&nbsp;DPI. Choose “Passport 35×45&nbsp;mm” in Step 2, zoom and drag so your face is centred, and download.</p>
+    </details>
+    <details>
+      <summary>How do I resize my signature?</summary>
+      <p>Sign with a black or blue pen on plain white paper, take a clear photo, add it here, and choose “Signature” in Step 2 with “Under 20 KB” in Step 3. Zoom in so the signature fills the frame, then download the JPG.</p>
+    </details>
+    <details>
+      <summary>My photo looks blurry after compressing. What can I do?</summary>
+      <p>A very small limit like 20KB always removes some detail. Start from the clearest original photo you have, use passport size (413×531) instead of a huge original, and pick the largest KB limit your form allows — 100KB will look much sharper than 20KB.</p>
+    </details>
+    <details>
+      <summary>Is my photo uploaded to a server?</summary>
+      <p>No. Resizing happens entirely in your browser on your own device. Nothing is sent anywhere, and closing this page removes everything.</p>
+    </details>
+  </section>
+
+  <footer>Photo Resizer · For job, admission &amp; exam forms · Works on mobile and laptop</footer>
+</div>
+
+<script>
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id);};
+
+var PRESETS={
+  original:{w:0,h:0,fit:"original",label:"photo"},
+  passport:{w:413,h:531,fit:"cover",label:"passport-photo"},
+  passport2:{w:600,h:600,fit:"cover",label:"passport-photo"},
+  signature:{w:600,h:200,fit:"contain",label:"signature"},
+  signatureSm:{w:300,h:100,fit:"contain",label:"signature"},
+  custom:{w:413,h:531,fit:"cover",label:"photo"}
+};
+
+var state={
+  srcCanvas:null,        // rotated, size-capped source canvas
+  baseCanvas:null,       // unrotated source
+  rotation:0,
+  fileName:"photo", origBytes:0, origW:0, origH:0,
+  preset:"original", targetKB:50,
+  zoom:1, offX:0, offY:0, bg:"#ffffff", quality:0.90,
+  resultBlob:null, resultURL:null, resultW:0, resultH:0,
+  busy:false, queued:false
+};
+
+/* ---------- helpers ---------- */
+function fmtBytes(b){
+  if(!b&&b!==0)return "—";
+  if(b<1024)return b+" B";
+  if(b<1024*1024)return (b/1024).toFixed(b<10240?1:0)+" KB";
+  return (b/(1024*1024)).toFixed(2)+" MB";
+}
+function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
+function showError(msg){
+  var e=$("errorBox");
+  if(msg){e.textContent=msg;e.classList.add("show");}
+  else{e.textContent="";e.classList.remove("show");}
+}
+function debounce(fn,ms){var t;return function(){clearTimeout(t);t=setTimeout(fn,ms);};}
+var schedule=debounce(function(){process();},180);
+
+/* ---------- loading ---------- */
+function loadFile(file){
+  if(!file)return;
+  if(file.type&&file.type.indexOf("image/")!==0){
+    showError("That file is not a picture. Please choose a JPG or PNG photo.");
+    return;
+  }
+  showError("");
+  var url=URL.createObjectURL(file);
+  var img=new Image();
+  img.onload=function(){
+    URL.revokeObjectURL(url);
+    acceptImage(img,file.name||"photo",file.size||0);
+  };
+  img.onerror=function(){
+    URL.revokeObjectURL(url);
+    showError("This picture could not be opened. If it is a HEIC photo, convert it to JPG first, then try again.");
+  };
+  img.src=url;
+}
+
+function acceptImage(img,name,bytes){
+  state.fileName=(name||"photo").replace(/\.[^.]+$/,"")||"photo";
+  state.origBytes=bytes;
+  state.origW=img.naturalWidth||img.width;
+  state.origH=img.naturalHeight||img.height;
+  if(!state.origW||!state.origH){showError("This picture could not be read. Please try another photo.");return;}
+
+  /* Cap the working copy at 2400px so low-end phones stay smooth.
+     Form photos never need more than this. */
+  var scale=Math.min(1,2400/Math.max(state.origW,state.origH));
+  var c=document.createElement("canvas");
+  c.width=Math.max(1,Math.round(state.origW*scale));
+  c.height=Math.max(1,Math.round(state.origH*scale));
+  c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+  state.baseCanvas=c;
+  state.rotation=0;
+  state.srcCanvas=c;
+  state.zoom=1;state.offX=0;state.offY=0;
+  $("zoom").value=100;$("zoomOut").textContent="100%";
+
+  var meta=$("fileMeta");
+  meta.innerHTML="<b>"+escapeHtml(name||"photo")+"</b> · "+state.origW+" × "+state.origH+" px"+
+    (bytes?" · "+fmtBytes(bytes):"");
+  meta.classList.add("show");
+  process();
+}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,function(ch){
+  return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch];});}
+
+function applyRotation(){
+  if(!state.baseCanvas)return;
+  var r=((state.rotation%360)+360)%360;
+  if(r===0){state.srcCanvas=state.baseCanvas;return;}
+  var b=state.baseCanvas;
+  var c=document.createElement("canvas");
+  if(r===90||r===270){c.width=b.height;c.height=b.width;}
+  else{c.width=b.width;c.height=b.height;}
+  var ctx=c.getContext("2d");
+  ctx.translate(c.width/2,c.height/2);
+  ctx.rotate(r*Math.PI/180);
+  ctx.drawImage(b,-b.width/2,-b.height/2);
+  state.srcCanvas=c;
+}
+
+/* ---------- rendering ---------- */
+function outputDims(){
+  var p=PRESETS[state.preset];
+  if(state.preset==="custom"){
+    return{w:clamp(parseInt($("customW").value,10)||413,20,4000),
+           h:clamp(parseInt($("customH").value,10)||531,20,4000),fit:"cover"};
+  }
+  if(p.fit==="original"){
+    var s=state.srcCanvas;
+    /* Keep original dimensions, but cap at 1600px — bigger only makes
+       the file heavier with no benefit on a form. */
+    var sc=Math.min(1,1600/Math.max(s.width,s.height));
+    return{w:Math.max(1,Math.round(s.width*sc)),h:Math.max(1,Math.round(s.height*sc)),fit:"original"};
+  }
+  return{w:p.w,h:p.h,fit:p.fit};
+}
+
+function renderCanvas(w,h){
+  var src=state.srcCanvas;
+  var c=document.createElement("canvas");
+  c.width=w;c.height=h;
+  var ctx=c.getContext("2d");
+  ctx.fillStyle=state.bg;
+  ctx.fillRect(0,0,w,h);
+  ctx.imageSmoothingEnabled=true;
+  ctx.imageSmoothingQuality="high";
+
+  var dims=outputDims();
+  if(dims.fit==="original"){
+    /* zoom crops into the centre for original-size mode too */
+    var zw=src.width/state.zoom, zh=src.height/state.zoom;
+    var sx=clamp((src.width-zw)/2 - state.offX*src.width,0,src.width-zw);
+    var sy=clamp((src.height-zh)/2 - state.offY*src.height,0,src.height-zh);
+    ctx.drawImage(src,sx,sy,zw,zh,0,0,w,h);
+    return c;
+  }
+  var scale=(dims.fit==="cover"
+    ? Math.max(w/src.width,h/src.height)
+    : Math.min(w/src.width,h/src.height))*state.zoom;
+  var dw=src.width*scale, dh=src.height*scale;
+  var dx=(w-dw)/2 + state.offX*w;
+  var dy=(h-dh)/2 + state.offY*h;
+  if(dw>=w)dx=clamp(dx,w-dw,0); else dx=clamp(dx,0,w-dw);
+  if(dh>=h)dy=clamp(dy,h-dh,0); else dy=clamp(dy,0,h-dh);
+  ctx.drawImage(src,dx,dy,dw,dh);
+  return c;
+}
+
+function canvasBlob(canvas,quality){
+  return new Promise(function(resolve){
+    if(canvas.toBlob){
+      canvas.toBlob(function(b){resolve(b);},"image/jpeg",quality);
+    }else{
+      /* very old browser fallback */
+      var data=canvas.toDataURL("image/jpeg",quality);
+      var bin=atob(data.split(",")[1]);
+      var arr=new Uint8Array(bin.length);
+      for(var i=0;i<bin.length;i++)arr[i]=bin.charCodeAt(i);
+      resolve(new Blob([arr],{type:"image/jpeg"}));
+    }
+  });
+}
+
+/* Find the highest JPEG quality that stays under the KB limit.
+   If even the lowest quality is too big (huge original + tiny limit),
+   shrink the dimensions step by step until it fits. */
+function compressToTarget(w,h,targetBytes){
+  var fixed = PRESETS[state.preset].fit!=="original";
+  function attempt(cw,ch,depth){
+    var canvas=renderCanvas(cw,ch);
+    var lo=0.05,hi=0.96,best=null,bestQ=lo;
+    function step(n){
+      if(n===0){
+        if(best)return Promise.resolve({blob:best,w:cw,h:ch});
+        return canvasBlob(canvas,0.05).then(function(b){
+          if(b.size<=targetBytes||depth>=6||(fixed&&depth>=2)){
+            return{blob:b,w:cw,h:ch};
+          }
+          var f=Math.max(0.45,Math.sqrt(targetBytes/b.size)*0.92);
+          return attempt(Math.max(40,Math.round(cw*f)),Math.max(40,Math.round(ch*f)),depth+1);
+        });
+      }
+      var q=(lo+hi)/2;
+      return canvasBlob(canvas,q).then(function(b){
+        if(b.size<=targetBytes){best=b;bestQ=q;lo=q;}
+        else{hi=q;}
+        return step(n-1);
+      });
+    }
+    return step(9);
+  }
+  return attempt(w,h,0);
+}
+
+function process(){
+  if(!state.srcCanvas)return;
+  if(state.busy){state.queued=true;return;}
+  state.busy=true;
+  $("processing").classList.add("show");
+
+  var dims=outputDims();
+  var targetBytes=state.targetKB>0?state.targetKB*1024:0;
+  var job=targetBytes
+    ? compressToTarget(dims.w,dims.h,targetBytes)
+    : canvasBlob(renderCanvas(dims.w,dims.h),state.quality)
+        .then(function(b){return{blob:b,w:dims.w,h:dims.h};});
+
+  job.then(function(res){
+    state.resultBlob=res.blob;
+    state.resultW=res.w;state.resultH=res.h;
+    if(state.resultURL)URL.revokeObjectURL(state.resultURL);
+    state.resultURL=URL.createObjectURL(res.blob);
+    var img=$("resultImg");
+    img.src=state.resultURL;
+    img.classList.add("show");
+    $("previewEmpty").style.display="none";
+    $("dragTip").classList.add("show");
+    updateStats(res.blob.size,res.w,res.h,targetBytes);
+    $("downloadBtn").disabled=false;
+  }).catch(function(){
+    showError("Something went wrong while resizing. Please try a smaller photo.");
+  }).then(function(){
+    state.busy=false;
+    $("processing").classList.remove("show");
+    if(state.queued){state.queued=false;process();}
+  });
+}
+
+function updateStats(size,w,h,targetBytes){
+  $("resultStats").classList.add("show");
+  $("statSize").textContent=fmtBytes(size);
+  $("statDims").textContent=w+" × "+h;
+  var saved=state.origBytes>0?Math.round((1-size/state.origBytes)*100):null;
+  $("statSaved").textContent=(saved===null?"—":(saved>0?saved+"%":"0%"));
+  $("barBefore").textContent="Before: "+(state.origBytes?fmtBytes(state.origBytes):"—");
+  $("barAfter").textContent="After: "+fmtBytes(size);
+  var pct=state.origBytes>0?clamp(size/state.origBytes*100,2,100):50;
+  $("barFill").style.width=pct+"%";
+
+  var box=$("statusBox");
+  box.className="status show";
+  if(targetBytes){
+    if(size<=targetBytes){
+      box.classList.add("ok");
+      box.textContent="✓ Ready — "+fmtBytes(size)+" is under your "+state.targetKB+" KB limit.";
+    }else{
+      box.classList.add("bad");
+      box.textContent="Still "+fmtBytes(size)+", above the "+state.targetKB+" KB limit. Try a smaller size in Step 2.";
+    }
+  }else{
+    box.classList.add("ok");
+    box.textContent="✓ Ready — "+fmtBytes(size)+" JPG at "+Math.round(state.quality*100)+"% quality.";
+  }
+}
+
+/* ---------- sample photo (drawn, so anyone can try instantly) ---------- */
+function makeSample(){
+  var c=document.createElement("canvas");
+  c.width=900;c.height=1150;
+  var x=c.getContext("2d");
+  var g=x.createLinearGradient(0,0,0,1150);
+  g.addColorStop(0,"#cfe6f5");g.addColorStop(1,"#eaf4fb");
+  x.fillStyle=g;x.fillRect(0,0,900,1150);
+  /* shoulders / shirt */
+  x.fillStyle="#0a5c46";
+  x.beginPath();x.ellipse(450,1240,360,330,0,Math.PI,0);x.fill();
+  x.fillStyle="#ffffff";
+  x.beginPath();x.moveTo(390,940);x.lineTo(450,1040);x.lineTo(510,940);x.lineTo(470,920);x.lineTo(430,920);x.closePath();x.fill();
+  /* neck + head */
+  x.fillStyle="#c98d64";x.fillRect(408,760,84,180);
+  x.fillStyle="#e0a878";
+  x.beginPath();x.ellipse(450,560,205,255,0,0,Math.PI*2);x.fill();
+  /* hair */
+  x.fillStyle="#2b211c";
+  x.beginPath();x.ellipse(450,395,215,150,0,Math.PI,0);x.fill();
+  x.fillRect(235,380,42,190);x.fillRect(623,380,42,190);
+  /* eyes, brows, nose, smile */
+  x.strokeStyle="#2b211c";x.lineWidth=13;x.lineCap="round";
+  x.beginPath();x.moveTo(330,520);x.lineTo(395,512);x.stroke();
+  x.beginPath();x.moveTo(505,512);x.lineTo(570,520);x.stroke();
+  x.fillStyle="#2b211c";
+  x.beginPath();x.ellipse(363,562,17,22,0,0,Math.PI*2);x.fill();
+  x.beginPath();x.ellipse(537,562,17,22,0,0,Math.PI*2);x.fill();
+  x.strokeStyle="#b97f52";x.lineWidth=10;
+  x.beginPath();x.moveTo(452,580);x.lineTo(438,665);x.lineTo(462,672);x.stroke();
+  x.strokeStyle="#8c4a3a";x.lineWidth=12;
+  x.beginPath();x.arc(450,690,78,0.25*Math.PI,0.75*Math.PI);x.stroke();
+  c.toBlob(function(b){
+    if(!b)return;
+    var url=URL.createObjectURL(b);
+    var img=new Image();
+    img.onload=function(){URL.revokeObjectURL(url);acceptImage(img,"sample-photo.jpg",b.size);};
+    img.src=url;
+  },"image/jpeg",0.92);
+}
+
+/* ---------- events ---------- */
+var drop=$("dropZone"),fileInput=$("fileInput");
+$("chooseBtn").addEventListener("click",function(){fileInput.click();});
+drop.addEventListener("click",function(e){
+  if(e.target.closest("button"))return;
+  fileInput.click();
+});
+fileInput.addEventListener("change",function(){
+  if(fileInput.files&&fileInput.files[0])loadFile(fileInput.files[0]);
+  fileInput.value="";
+});
+["dragenter","dragover"].forEach(function(ev){
+  drop.addEventListener(ev,function(e){e.preventDefault();drop.classList.add("drag");});
+});
+["dragleave","drop"].forEach(function(ev){
+  drop.addEventListener(ev,function(e){e.preventDefault();drop.classList.remove("drag");});
+});
+drop.addEventListener("drop",function(e){
+  var f=e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files[0];
+  if(f)loadFile(f);
+});
+document.addEventListener("paste",function(e){
+  var items=e.clipboardData&&e.clipboardData.items;
+  if(!items)return;
+  for(var i=0;i<items.length;i++){
+    if(items[i].type.indexOf("image/")===0){loadFile(items[i].getAsFile());break;}
+  }
+});
+$("sampleBtn").addEventListener("click",makeSample);
+$("newPhotoBtn").addEventListener("click",function(){
+  fileInput.click();
+  window.scrollTo({top:0,behavior:"smooth"});
+});
+
+function pressGroup(container,btn){
+  var all=container.querySelectorAll("button");
+  for(var i=0;i<all.length;i++)all[i].setAttribute("aria-pressed",all[i]===btn?"true":"false");
+}
+$("presetGrid").addEventListener("click",function(e){
+  var btn=e.target.closest("button[data-preset]");
+  if(!btn)return;
+  pressGroup($("presetGrid"),btn);
+  state.preset=btn.getAttribute("data-preset");
+  $("customSizeRow").classList.toggle("show",state.preset==="custom");
+  state.offX=0;state.offY=0;
+  schedule();
+});
+$("kbRow").addEventListener("click",function(e){
+  var btn=e.target.closest("button[data-kb]");
+  if(!btn)return;
+  pressGroup($("kbRow"),btn);
+  var v=btn.getAttribute("data-kb");
+  $("customKbRow").classList.toggle("show",v==="custom");
+  state.targetKB=(v==="custom")?clamp(parseInt($("customKb").value,10)||30,5,2000):parseInt(v,10);
+  schedule();
+});
+$("customKb").addEventListener("input",function(){
+  state.targetKB=clamp(parseInt(this.value,10)||30,5,2000);schedule();
+});
+$("customW").addEventListener("input",schedule);
+$("customH").addEventListener("input",schedule);
+
+$("zoom").addEventListener("input",function(){
+  state.zoom=this.value/100;
+  $("zoomOut").textContent=this.value+"%";
+  schedule();
+});
+$("quality").addEventListener("input",function(){
+  state.quality=this.value/100;
+  $("qualityOut").textContent=this.value+"%";
+  if(state.targetKB===0)schedule();
+});
+$("rotL").addEventListener("click",function(){state.rotation-=90;applyRotation();schedule();});
+$("rotR").addEventListener("click",function(){state.rotation+=90;applyRotation();schedule();});
+$("resetAdj").addEventListener("click",function(){
+  state.zoom=1;state.offX=0;state.offY=0;state.rotation=0;applyRotation();
+  $("zoom").value=100;$("zoomOut").textContent="100%";
+  schedule();
+});
+$("bgRow").addEventListener("click",function(e){
+  var btn=e.target.closest("button[data-bg]");
+  if(!btn)return;
+  pressGroup($("bgRow"),btn);
+  state.bg=btn.getAttribute("data-bg");
+  schedule();
+});
+
+/* drag preview to reposition */
+(function(){
+  var img=$("resultImg"),dragging=false,startX=0,startY=0,baseX=0,baseY=0;
+  img.addEventListener("pointerdown",function(e){
+    dragging=true;startX=e.clientX;startY=e.clientY;baseX=state.offX;baseY=state.offY;
+    img.setPointerCapture(e.pointerId);
+    e.preventDefault();
+  });
+  img.addEventListener("pointermove",function(e){
+    if(!dragging)return;
+    var r=img.getBoundingClientRect();
+    if(!r.width||!r.height)return;
+    state.offX=clamp(baseX+(e.clientX-startX)/r.width,-0.6,0.6);
+    state.offY=clamp(baseY+(e.clientY-startY)/r.height,-0.6,0.6);
+    schedule();
+  });
+  ["pointerup","pointercancel"].forEach(function(ev){
+    img.addEventListener(ev,function(){dragging=false;});
+  });
+  img.addEventListener("dragstart",function(e){e.preventDefault();});
+})();
+
+$("downloadBtn").addEventListener("click",function(){
+  if(!state.resultBlob)return;
+  var label=PRESETS[state.preset].label;
+  var kb=state.targetKB>0?"-"+state.targetKB+"kb":"";
+  var name=(label==="photo"?state.fileName:label)+kb+".jpg";
+  var a=document.createElement("a");
+  a.href=state.resultURL;
+  a.download=name;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+});
+})();
+</script>
+</body>
+</html>
