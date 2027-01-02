@@ -299,8 +299,8 @@ footer{color:var(--muted);font-size:.85rem;text-align:center;padding:8px 0 0}
           <div class="ctl">
             <label>Rotate</label>
             <div class="btn-row">
-              <button type="button" class="btn btn-ghost" id="rotL" aria-label="Rotate left">⟲ Left</button>
-              <button type="button" class="btn btn-ghost" id="rotR" aria-label="Rotate right">⟳ Right</button>
+              <button type="button" class="btn btn-ghost" id="rotL" aria-label="Rotate left">&#8634; Left</button>
+              <button type="button" class="btn btn-ghost" id="rotR" aria-label="Rotate right">&#8635; Right</button>
               <button type="button" class="btn btn-ghost" id="resetAdj">Reset</button>
             </div>
           </div>
@@ -447,7 +447,7 @@ var state={
 function fmtBytes(b){
   if(!b&&b!==0)return "—";
   if(b<1024)return b+" B";
-  if(b<1024*1024)return (b/1024).toFixed(b<10240?1:0)+" KB";
+  if(b<1024*1024)return (b/1024).toFixed(1)+" KB";
   return (b/(1024*1024)).toFixed(2)+" MB";
 }
 function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
@@ -625,7 +625,10 @@ function process(){
   $("processing").classList.add("show");
 
   var dims=outputDims();
-  var targetBytes=state.targetKB>0?state.targetKB*1024:0;
+  /* Safety margin: count 1 KB as 1000 bytes, so the file stays under the
+     limit even on strict portals that count that way (20 KB -> 20000 bytes,
+     shown as about 19.5 KB). */
+  var targetBytes=state.targetKB>0?state.targetKB*1000:0;
   var job=targetBytes
     ? compressToTarget(dims.w,dims.h,targetBytes)
     : canvasBlob(renderCanvas(dims.w,dims.h),state.quality)
